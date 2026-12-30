@@ -1,17 +1,13 @@
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
 import Header from "./Header";
-import { refreshSession } from "../../lib/api";
-import { useAuth } from "../../stores/auth";
-import ChatBot from "../../pages/ChatBot";
+import ChatBot from "./ChatBot";
+import LoginModal from "../LoginModal";
+import { useSession } from "../../hooks/useSession";
+import ShopOverlays from "../ShopOverlays";
 
 export default function Layout() {
-  const ready = useAuth((s) => s.ready);
-
-  useEffect(() => {
-    refreshSession().catch(() => {}); // chưa đăng nhập thì bỏ qua
-  }, []);
-
+  const ready = useSession();
   const loading = (
     <p className="py-32 text-center text-brand-700">Đang tải...</p>
   );
@@ -31,7 +27,9 @@ export default function Layout() {
       <footer className="border-t border-brand-100 bg-brand-50 py-8 text-center text-sm text-ink/70">
         Tiệm đồ thường. Đồ cơ bản, mặc mỗi ngày.
       </footer>
+      <ShopOverlays />
       <ChatBot />
+      <LoginModal />
       <ScrollRestoration />
     </div>
   );

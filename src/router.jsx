@@ -1,36 +1,21 @@
 import { createBrowserRouter } from "react-router";
+import AuthLayout from "./components/layout/AuthLayout";
 import Layout from "./components/layout/Layout";
 import { GuestRoute, PrivateRoute } from "./components/RouteGuards";
 
-// mỗi trang là một chunk riêng (code splitting)
 const page = (loader) => () => loader().then((m) => ({ Component: m.default }));
+const fallback = <p className="py-32 text-center">Đang tải...</p>;
 
 export const router = createBrowserRouter([
   {
     Component: Layout,
-    hydrateFallbackElement: <p className="py-32 text-center">Đang tải...</p>,
+    hydrateFallbackElement: fallback,
     children: [
       { index: true, lazy: page(() => import("./pages/Home")) },
       { path: "products", lazy: page(() => import("./pages/Products")) },
       {
         path: "products/:slug",
         lazy: page(() => import("./pages/ProductDetail")),
-      },
-      { path: "verify-email", lazy: page(() => import("./pages/VerifyEmail")) },
-      {
-        path: "reset-password",
-        lazy: page(() => import("./pages/ResetPassword")),
-      },
-      {
-        Component: GuestRoute,
-        children: [
-          { path: "login", lazy: page(() => import("./pages/Login")) },
-          { path: "register", lazy: page(() => import("./pages/Register")) },
-          {
-            path: "forgot-password",
-            lazy: page(() => import("./pages/ForgotPassword")),
-          },
-        ],
       },
       {
         Component: PrivateRoute,
@@ -50,6 +35,28 @@ export const router = createBrowserRouter([
         ],
       },
       { path: "*", lazy: page(() => import("./pages/NotFound")) },
+    ],
+  },
+  {
+    Component: AuthLayout,
+    hydrateFallbackElement: fallback,
+    children: [
+      { path: "verify-email", lazy: page(() => import("./pages/VerifyEmail")) },
+      {
+        path: "reset-password",
+        lazy: page(() => import("./pages/ResetPassword")),
+      },
+      {
+        Component: GuestRoute,
+        children: [
+          { path: "login", lazy: page(() => import("./pages/Login")) },
+          { path: "register", lazy: page(() => import("./pages/Register")) },
+          {
+            path: "forgot-password",
+            lazy: page(() => import("./pages/ForgotPassword")),
+          },
+        ],
+      },
     ],
   },
 ]);

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuth } from "../stores/auth";
+import { useCounts } from "../stores/counts";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -36,19 +37,31 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-api.interceptors.response.use(undefined, async (error) => {
-  const { config, response } = error;
-  if (
-    response?.status !== 401 ||
-    config._retried ||
-    config.url.startsWith("/auth/")
-  ) {
-    throw error;
-  }
-  config._retried = true;
-  await refreshSession();
-  return api(config);
-});
+api.interceptors.response.use(
+  (res) => {
+    const { method, url } = res.config;
+    if (
+      method !== "get" &&
+      /^\/(cart|wishlist|orders|notifications)/.test(url)
+    ) {
+      useCounts.getState().bump();
+    }
+    return res;
+  },
+  async (error) => {
+    const { config, response } = error;
+    if (
+      response?.status !== 401 ||
+      config._retried ||
+      config.url.startsWith("/auth/")
+    ) {
+      throw error;
+    }
+    config._retried = true;
+    await refreshSession();
+    return api(config);
+  },
+);
 
 export const errorMessage = (err) =>
   err.response?.data?.message ?? "Không kết nối được máy chủ";

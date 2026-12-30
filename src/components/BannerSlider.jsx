@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 const slides = [
@@ -24,42 +24,111 @@ const slides = [
     bg: "from-brand-50 to-brand-200",
   },
 ];
+const arrow =
+  "absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white pb-1 text-2xl text-accent shadow-lg hover:bg-brand-50";
 
 export default function BannerSlider() {
   const [index, setIndex] = useState(0);
+  const [drag, setDrag] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const startX = useRef(null);
+  const moved = useRef(false);
+  const go = (step) =>
+    setIndex((i) => (i + step + slides.length) % slides.length);
 
   useEffect(() => {
+    if (dragging) return;
     const id = setTimeout(() => setIndex((i) => (i + 1) % slides.length), 5000);
     return () => clearTimeout(id);
-  }, [index]);
+  }, [index, dragging]);
+
+  function down(e) {
+    if (e.button !== 0) return;
+    startX.current = e.clientX;
+    moved.current = false;
+    setDragging(true);
+  }
+
+  function move(e) {
+    if (startX.current === null) return;
+    const dx = e.clientX - startX.current;
+    // chỉ giữ con trỏ khi đã kéo thật, để click vào link vẫn hoạt động
+    if (!moved.current && Math.abs(dx) > 5) {
+      moved.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    setDrag(dx);
+  }
+
+  function end() {
+    if (startX.current === null) return;
+    startX.current = null;
+    if (Math.abs(drag) > 80) go(drag > 0 ? -1 : 1);
+    setDrag(0);
+    setDragging(false);
+  }
+
+  function blockClick(e) {
+    if (!moved.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    moved.current = false;
+  }
 
   return (
     <section className="relative overflow-hidden">
       <div
-        className="flex transition-transform duration-700 motion-reduce:transition-none"
-        style={{ transform: `translateX(-${index * 100}%)` }}
+        className="cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onPointerLeave={end}
+        onClickCapture={blockClick}
+        onDragStart={(e) => e.preventDefault()}
       >
-        {slides.map((s, i) => (
-          <div
-            key={s.to}
-            inert={i !== index}
-            className={`w-full shrink-0 bg-linear-to-br ${s.bg}`}
-          >
-            <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
-              <h2 className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">
-                {s.title} <span className="accent-line">{s.mark}</span>
-              </h2>
-              <p className="mt-6 max-w-md text-ink/70">{s.text}</p>
-              <Link
-                to={s.to}
-                className="mt-8 inline-block rounded-full bg-accent px-8 py-4 font-semibold text-white hover:bg-accent-dark"
-              >
-                Mua ngay
-              </Link>
+        <div
+          className={`flex ${dragging ? "" : "transition-transform duration-700 motion-reduce:transition-none"}`}
+          style={{
+            transform: `translateX(calc(${-index * 100}% + ${drag}px))`,
+          }}
+        >
+          {slides.map((s, i) => (
+            <div
+              key={s.to}
+              inert={i !== index}
+              className={`w-full shrink-0 bg-gradient-to-br ${s.bg}`}
+            >
+              <div className="mx-auto max-w-6xl px-16 py-20 sm:py-28">
+                <h2 className="max-w-2xl text-3xl font-extrabold leading-tight sm:text-6xl">
+                  {s.title} <span className="accent-line">{s.mark}</span>
+                </h2>
+                <p className="mt-6 max-w-md text-ink/70">{s.text}</p>
+                <Link
+                  to={s.to}
+                  className="mt-8 inline-block rounded-full bg-accent px-8 py-4 font-semibold text-white hover:bg-accent-dark"
+                >
+                  Mua ngay
+                </Link>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+      <button
+        aria-label="Slide trước"
+        onClick={() => go(-1)}
+        className={`${arrow} left-3`}
+      >
+        ‹
+      </button>
+      <button
+        aria-label="Slide sau"
+        onClick={() => go(1)}
+        className={`${arrow} right-3`}
+      >
+        ›
+      </button>
       <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2">
         {slides.map((s, i) => (
           <button
