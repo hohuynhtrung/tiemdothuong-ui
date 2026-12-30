@@ -5,6 +5,7 @@ import ChatBot from "./ChatBot";
 import LoginModal from "../LoginModal";
 import { useSession } from "../../hooks/useSession";
 import ShopOverlays from "../ShopOverlays";
+import ConfirmModal from "../ConfirmModal";
 
 export default function Layout() {
   const ready = useSession();
@@ -30,6 +31,7 @@ export default function Layout() {
       <ShopOverlays />
       <ChatBot />
       <LoginModal />
+      <ConfirmModal />
       <ScrollRestoration />
     </div>
   );

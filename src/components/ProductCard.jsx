@@ -19,7 +19,7 @@ export default function ProductCard({ product }) {
       <div className="relative">
         <Link
           to={to}
-          className="block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-50"
+          className="block aspect-4/5 overflow-hidden rounded-2xl bg-brand-50"
         >
           {product.image ? (
             <img
@@ -37,7 +37,7 @@ export default function ProductCard({ product }) {
         {product.inStock ? (
           <button
             onClick={quickAdd}
-            className="absolute inset-x-3 bottom-3 rounded-full bg-white py-2 text-sm font-semibold text-accent shadow-lg transition hover:bg-accent hover:text-white focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+            className="absolute inset-x-3 bottom-3 rounded-full bg-white py-2 text-sm font-semibold text-accent shadow-lg transition hover:bg-accent hover:text-white focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"
           >
             Chọn nhanh
           </button>

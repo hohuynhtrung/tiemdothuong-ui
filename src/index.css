@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
   --color-brand-50: #f0f9ff;

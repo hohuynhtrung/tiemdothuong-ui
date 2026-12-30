@@ -4,14 +4,23 @@ import Button from "../ui/Button";
 import { useFetch } from "../../hooks/useFetch";
 import { api } from "../../lib/api";
 import { run } from "../../lib/run";
+import { confirm } from "../../stores/confirm";
 
 export default function Addresses() {
   const { data, reload } = useFetch("/users/me/addresses");
   const [editing, setEditing] = useState(null); // null: đóng, {}: thêm mới
 
-  async function remove(id) {
-    if (!window.confirm("Xóa địa chỉ này?")) return;
-    await run(() => api.delete(`/users/me/addresses/${id}`), "Đã xóa địa chỉ");
+  async function remove(address) {
+    const ok = await confirm({
+      title: "Xóa địa chỉ?",
+      message: `Bạn có muốn xóa địa chỉ của ${address.recipient} tại ${address.street} không?`,
+      confirmText: "Xóa",
+    });
+    if (!ok) return;
+    await run(
+      () => api.delete(`/users/me/addresses/${address.id}`),
+      "Đã xóa địa chỉ",
+    );
     setEditing(null);
     reload();
   }
@@ -33,10 +42,16 @@ export default function Addresses() {
               .join(", ")}
           </p>
           <div className="mt-2 flex gap-4 font-semibold">
-            <button onClick={() => setEditing(a)} className="text-brand-700">
+            <button
+              onClick={() => setEditing(a)}
+              className="text-brand-700 cursor-pointer"
+            >
               Sửa
             </button>
-            <button onClick={() => remove(a.id)} className="text-accent">
+            <button
+              onClick={() => remove(a)}
+              className="text-accent cursor-pointer"
+            >
               Xóa
             </button>
           </div>

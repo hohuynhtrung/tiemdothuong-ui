@@ -67,7 +67,7 @@ export default function QuickAdd({ slug }) {
     <Overlay
       onClose={close}
       label="Chọn nhanh"
-      className="inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl p-6 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[28rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
+      className="inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl p-6 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
     >
       <button
         onClick={close}

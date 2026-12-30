@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { vnd } from "../lib/format";
 import { run } from "../lib/run";
 import { PAYMENT, STATUS } from "../lib/status";
+import { confirm } from "../stores/confirm";
 
 const STEPS = ["PENDING", "CONFIRMED", "SHIPPING", "DELIVERED"];
 
@@ -91,7 +92,12 @@ export default function OrderDetail() {
     return <p className="py-32 text-center">Đang tải...</p>;
 
   async function cancel() {
-    if (!window.confirm("Bạn chắc chắn muốn hủy đơn này?")) return;
+    const ok = await confirm({
+      title: "Hủy đơn hàng?",
+      message: `Bạn có muốn hủy đơn ${code} không?`,
+      confirmText: "Hủy đơn",
+    });
+    if (!ok) return;
     setCancelling(true);
     await run(() => api.post(`/orders/${code}/cancel`, {}), "Đã hủy đơn");
     reload();
