@@ -11,6 +11,11 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <p className="py-32 text-center">Đang tải...</p>,
     children: [
       { index: true, lazy: page(() => import("./pages/Home")) },
+      { path: "products", lazy: page(() => import("./pages/Products")) },
+      {
+        path: "products/:slug",
+        lazy: page(() => import("./pages/ProductDetail")),
+      },
       { path: "verify-email", lazy: page(() => import("./pages/VerifyEmail")) },
       {
         path: "reset-password",
