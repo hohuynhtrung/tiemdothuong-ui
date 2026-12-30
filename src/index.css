@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-brand-50: #f0f9ff;
+  --color-brand-100: #e0f2fe;
+  --color-brand-200: #bae6fd;
+  --color-brand-500: #0ea5e9;
+  --color-brand-700: #0369a1;
+  --color-ink: #0c2d48;
+  --color-accent: #dc2626;
+  --color-accent-dark: #b91c1c;
+}
+
+body {
+  @apply bg-white font-sans text-ink antialiased;
+}
+
+/* gạch chân đỏ dưới chữ */
+@utility accent-line {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
