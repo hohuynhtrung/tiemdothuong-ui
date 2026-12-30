@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "../lib/api";
 
 export function useFetch(url) {
   const [state, setState] = useState({ url: null });
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -14,8 +16,13 @@ export function useFetch(url) {
           setState({ url, error: errorMessage(err) });
       });
     return () => controller.abort();
-  }, [url]);
+  }, [url, version]);
 
   const loading = state.url !== url;
-  return { data: state.data, error: loading ? null : state.error, loading };
+  return {
+    data: state.data,
+    error: loading ? null : state.error,
+    loading,
+    reload,
+  };
 }

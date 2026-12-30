@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import Layout from "./components/layout/Layout";
-import { GuestRoute } from "./components/RouteGuards";
+import { GuestRoute, PrivateRoute } from "./components/RouteGuards";
 
 // mỗi trang là một chunk riêng (code splitting)
 const page = (loader) => () => loader().then((m) => ({ Component: m.default }));
@@ -29,6 +29,23 @@ export const router = createBrowserRouter([
           {
             path: "forgot-password",
             lazy: page(() => import("./pages/ForgotPassword")),
+          },
+        ],
+      },
+      {
+        Component: PrivateRoute,
+        children: [
+          { path: "cart", lazy: page(() => import("./pages/Cart")) },
+          { path: "checkout", lazy: page(() => import("./pages/Checkout")) },
+          { path: "account", lazy: page(() => import("./pages/Account")) },
+          {
+            path: "orders/:code",
+            lazy: page(() => import("./pages/OrderDetail")),
+          },
+          { path: "wishlist", lazy: page(() => import("./pages/Wishlist")) },
+          {
+            path: "notifications",
+            lazy: page(() => import("./pages/Notifications")),
           },
         ],
       },

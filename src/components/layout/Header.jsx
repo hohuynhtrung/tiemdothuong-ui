@@ -36,6 +36,9 @@ export default function Header() {
       </NavLink>
       {user ? (
         <>
+          <NavLink to="/notifications" className={linkClass}>
+            Thông báo
+          </NavLink>
           <NavLink to="/account" className={linkClass}>
             {user.fullName}
           </NavLink>
