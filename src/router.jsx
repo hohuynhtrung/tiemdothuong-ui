@@ -36,6 +36,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: "policy/:slug", lazy: page(() => import("./pages/Policy")) },
+      { path: "contact", lazy: page(() => import("./pages/Contact")) },
       { path: "*", lazy: page(() => import("./pages/NotFound")) },
     ],
   },

@@ -64,6 +64,11 @@ export default function Footer() {
         </Column>
 
         <Column title="Hỗ trợ">
+          <li>
+            <Link to="/contact" className={linkClass}>
+              Liên hệ
+            </Link>
+          </li>
           {Object.entries(POLICIES).map(([slug, p]) => (
             <li key={slug}>
               <Link to={`/policy/${slug}`} className={linkClass}>
