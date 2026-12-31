@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { api, errorMessage } from "../../lib/api";
+import { api, errorMessage } from "../lib/api";
+import { AiIcon, CloseIcon } from "./icons";
 import toast from "react-hot-toast";
-import { vnd } from "../../lib/format";
+import { vnd } from "../lib/format";
 
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
@@ -42,7 +43,7 @@ export default function ChatBot() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-30">
+    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 lg:bottom-4">
       {open && (
         <div className="mb-3 flex h-112 max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-3xl border border-brand-200 bg-white shadow-2xl">
           <p className="border-b border-brand-100 p-4 font-bold">
@@ -102,9 +103,12 @@ export default function ChatBot() {
       )}
       <button
         onClick={() => setOpen(!open)}
-        className="ml-auto block rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-lg"
+        aria-label={open ? "Đóng trợ lý mua sắm" : "Tư vấn AI"}
+        aria-expanded={open}
+        title="Tư vấn AI"
+        className="ml-auto grid h-14 w-14 place-items-center rounded-full bg-accent text-white shadow-lg transition hover:scale-105 hover:bg-accent-dark"
       >
-        {open ? "Đóng" : "Tư vấn AI"}
+        {open ? <CloseIcon size={22} /> : <AiIcon size={28} />}
       </button>
     </div>
   );

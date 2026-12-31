@@ -1,11 +1,17 @@
 import { Link, useLocation } from "react-router";
+import HeartButton from "./HeartButton";
 import Price from "./Price";
+import { useLike } from "../hooks/useLike";
 import { useAuth } from "../stores/auth";
 import { useLoginModal } from "../stores/loginModal";
 import { useOverlay } from "../stores/overlay";
 
+const reveal =
+  "lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100";
+
 export default function ProductCard({ product }) {
   const user = useAuth((s) => s.user);
+  const { liked } = useLike(product.id);
   const { pathname, search } = useLocation();
   const to = `/products/${product.slug}`;
 
@@ -34,18 +40,23 @@ export default function ProductCard({ product }) {
             </span>
           )}
         </Link>
-        {product.inStock ? (
-          <button
-            onClick={quickAdd}
-            className="absolute inset-x-3 bottom-3 rounded-full bg-white py-2 text-sm font-semibold text-accent shadow-lg transition hover:bg-accent hover:text-white focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer"
-          >
-            Chọn nhanh
-          </button>
-        ) : (
+        {!product.inStock && (
           <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-accent">
             Hết hàng
           </span>
         )}
+        <div className="absolute inset-x-2 bottom-2 flex items-center justify-end gap-2">
+          {product.inStock && (
+            <button
+              onClick={quickAdd}
+              className={`h-9 flex-1 whitespace-nowrap rounded-full bg-white text-sm font-semibold text-accent shadow-lg transition hover:bg-accent hover:text-white ${reveal}`}
+            >
+              Chọn nhanh
+            </button>
+          )}
+          {/* tim đã thích thì luôn hiện */}
+          <HeartButton productId={product.id} className={liked ? "" : reveal} />
+        </div>
       </div>
       <Link to={to} className="block">
         <p className="mt-3 text-xs text-ink/60">{product.brand.name}</p>

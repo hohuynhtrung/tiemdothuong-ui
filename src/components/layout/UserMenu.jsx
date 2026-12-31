@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router";
-import UserIcon from "../UserIcon";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { api } from "../../lib/api";
 import { run } from "../../lib/run";
 import { useAuth } from "../../stores/auth";
+import { UserIcon } from "../icons";
 
 const item =
   "block w-full rounded-xl px-3 py-2 text-left font-semibold hover:bg-brand-50";

@@ -24,26 +24,45 @@ const slides = [
     bg: "from-brand-50 to-brand-200",
   },
 ];
+const count = slides.length;
+const track = [slides[count - 1], ...slides, slides[0]]; // hai đầu là bản sao
+const DURATION = 700;
+const isClone = (p) => p === 0 || p === count + 1;
 const arrow =
   "absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white pb-1 text-2xl text-accent shadow-lg hover:bg-brand-50";
 
 export default function BannerSlider() {
-  const [index, setIndex] = useState(0);
+  const [pos, setPos] = useState(1);
+  const [animate, setAnimate] = useState(true);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
   const startX = useRef(null);
   const moved = useRef(false);
-  const go = (step) =>
-    setIndex((i) => (i + step + slides.length) % slides.length);
+  const active = (pos - 1 + count) % count;
+
+  function go(step) {
+    setAnimate(true);
+    setPos((p) => (isClone(p) ? p : p + step)); // đang ở bản sao thì chờ
+  }
+
+  // trượt xong tới bản sao thì nhảy về slide thật, không hiệu ứng
+  useEffect(() => {
+    if (!isClone(pos)) return;
+    const id = setTimeout(() => {
+      setAnimate(false);
+      setPos(pos === 0 ? count : 1);
+    }, DURATION);
+    return () => clearTimeout(id);
+  }, [pos]);
 
   useEffect(() => {
     if (dragging) return;
-    const id = setTimeout(() => setIndex((i) => (i + 1) % slides.length), 5000);
+    const id = setTimeout(() => go(1), 5000);
     return () => clearTimeout(id);
-  }, [index, dragging]);
+  }, [pos, dragging]);
 
   function down(e) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || isClone(pos)) return;
     startX.current = e.clientX;
     moved.current = false;
     setDragging(true);
@@ -52,7 +71,6 @@ export default function BannerSlider() {
   function move(e) {
     if (startX.current === null) return;
     const dx = e.clientX - startX.current;
-    // chỉ giữ con trỏ khi đã kéo thật, để click vào link vẫn hoạt động
     if (!moved.current && Math.abs(dx) > 5) {
       moved.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -63,6 +81,7 @@ export default function BannerSlider() {
   function end() {
     if (startX.current === null) return;
     startX.current = null;
+    setAnimate(true);
     if (Math.abs(drag) > 80) go(drag > 0 ? -1 : 1);
     setDrag(0);
     setDragging(false);
@@ -88,16 +107,18 @@ export default function BannerSlider() {
         onDragStart={(e) => e.preventDefault()}
       >
         <div
-          className={`flex ${dragging ? "" : "transition-transform duration-700 motion-reduce:transition-none"}`}
+          className="flex motion-reduce:transition-none!"
           style={{
-            transform: `translateX(calc(${-index * 100}% + ${drag}px))`,
+            transform: `translateX(calc(${-pos * 100}% + ${drag}px))`,
+            transition:
+              animate && !dragging ? `transform ${DURATION}ms ease` : "none",
           }}
         >
-          {slides.map((s, i) => (
+          {track.map((s, i) => (
             <div
-              key={s.to}
-              inert={i !== index}
-              className={`w-full shrink-0 bg-gradient-to-br ${s.bg}`}
+              key={i}
+              inert={i !== pos}
+              className={`w-full shrink-0 bg-linear-to-br ${s.bg}`}
             >
               <div className="mx-auto max-w-6xl px-16 py-20 sm:py-28">
                 <h2 className="max-w-2xl text-3xl font-extrabold leading-tight sm:text-6xl">
@@ -134,8 +155,11 @@ export default function BannerSlider() {
           <button
             key={s.to}
             aria-label={`Slide ${i + 1}`}
-            onClick={() => setIndex(i)}
-            className={`h-2 rounded-full transition-all ${i === index ? "w-8 bg-accent" : "w-2 bg-brand-500/40"}`}
+            onClick={() => {
+              setAnimate(true);
+              setPos(i + 1);
+            }}
+            className={`h-2 rounded-full transition-all ${i === active ? "w-8 bg-accent" : "w-2 bg-brand-500/40"}`}
           />
         ))}
       </div>

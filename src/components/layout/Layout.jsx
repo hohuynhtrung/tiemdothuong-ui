@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
 import Header from "./Header";
-import ChatBot from "./ChatBot";
+import ChatBot from "../ChatBot";
 import LoginModal from "../LoginModal";
 import { useSession } from "../../hooks/useSession";
 import ShopOverlays from "../ShopOverlays";
@@ -14,7 +14,7 @@ export default function Layout() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col pb-16 lg:pb-0">
       <Header />
       <main className="flex-1">
         {ready ? (

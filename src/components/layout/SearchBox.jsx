@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { useDebounce } from "../../hooks/useDebounce";
+import { CloseIcon } from "../icons";
 import { api, errorMessage } from "../../lib/api";
 import { vnd } from "../../lib/format";
 
@@ -78,17 +79,7 @@ export default function SearchBox() {
           aria-label="Xóa nội dung"
           className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/50 hover:text-accent"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <CloseIcon />
         </button>
       )}
 

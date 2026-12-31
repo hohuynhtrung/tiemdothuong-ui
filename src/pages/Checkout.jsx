@@ -7,6 +7,7 @@ import Button from "../components/ui/Button";
 import { useFetch } from "../hooks/useFetch";
 import { api, errorMessage } from "../lib/api";
 import { vnd } from "../lib/format";
+import OrderConfirmModal from "../components/OrderConfirmModal";
 
 function Choice({ checked, onChange, name, children }) {
   return (
@@ -38,6 +39,7 @@ export default function Checkout() {
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const addressId = picked ?? addresses?.[0]?.id;
   const key = `${shippingMethod}|${coupon}`;
@@ -221,14 +223,23 @@ export default function Checkout() {
             </dl>
           )}
           <Button
-            className="w-full"
-            loading={loading}
+            className="w-full cursor-pointer"
             disabled={!addressId || quote?.key !== key}
-            onClick={order}
+            onClick={() => setConfirming(true)}
           >
             Đặt hàng
           </Button>
         </aside>
+        {confirming && quote && (
+          <OrderConfirmModal
+            address={addresses.find((a) => a.id === addressId)}
+            paymentMethod={paymentMethod}
+            total={quote.total}
+            loading={loading}
+            onConfirm={order}
+            onClose={() => setConfirming(false)}
+          />
+        )}
       </div>
     </div>
   );

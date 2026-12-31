@@ -4,9 +4,9 @@ import Price from "./Price";
 import VariantPicker from "./VariantPicker";
 import Button from "./ui/Button";
 import { useAddToCart } from "../hooks/useAddToCart";
+import { useLike } from "../hooks/useLike";
 import { useVariant } from "../hooks/useVariant";
 import { api } from "../lib/api";
-import { run } from "../lib/run";
 import { useAuth } from "../stores/auth";
 import { useCounts } from "../stores/counts";
 import { useLoginModal } from "../stores/loginModal";
@@ -16,21 +16,11 @@ export default function ProductActions({ product }) {
   const picker = useVariant(product.variants);
   const { first, variant, quantity } = picker;
   const { add, adding } = useAddToCart();
+  const { liked, busy, toggle } = useLike(product.id);
   const user = useAuth((s) => s.user);
   const version = useCounts((s) => s.version);
   const { pathname } = useLocation();
-  const [liked, setLiked] = useState(false);
   const [inCart, setInCart] = useState(0);
-
-  useEffect(() => {
-    if (!user) return;
-    api
-      .get("/wishlist")
-      .then(({ data }) =>
-        setLiked(data.some((i) => i.productId === product.id)),
-      )
-      .catch(() => {});
-  }, [user, product.id]);
 
   useEffect(() => {
     if (!user) return;
@@ -46,23 +36,9 @@ export default function ProductActions({ product }) {
       .catch(() => {});
   }, [user, product.id, version]);
 
-  const requireLogin = () => useLoginModal.getState().show(pathname);
-
   async function addToCart() {
-    if (!user) return requireLogin();
+    if (!user) return useLoginModal.getState().show(pathname);
     if (await add(variant.id, quantity)) useOverlay.getState().openCart();
-  }
-
-  async function toggleWishlist() {
-    if (!user) return requireLogin();
-    const ok = await run(
-      () =>
-        liked
-          ? api.delete(`/wishlist/${product.id}`)
-          : api.post("/wishlist", { productId: product.id }),
-      liked ? "Đã bỏ yêu thích" : "Đã thêm vào yêu thích",
-    );
-    if (ok) setLiked(!liked);
   }
 
   if (!first) return <p className="mt-6 text-accent">Sản phẩm tạm hết hàng.</p>;
@@ -89,8 +65,8 @@ export default function ProductActions({ product }) {
         >
           Thêm vào giỏ
         </Button>
-        <Button variant="outline" onClick={toggleWishlist}>
-          {user && liked ? "Bỏ yêu thích" : "Yêu thích"}
+        <Button variant="outline" disabled={busy} onClick={toggle}>
+          {liked ? "Bỏ yêu thích" : "Yêu thích"}
         </Button>
       </div>
     </div>
