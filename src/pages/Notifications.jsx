@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router";
+import NotificationItem from "../components/NotificationItem";
 import PageTitle from "../components/PageTitle";
 import { useFetch } from "../hooks/useFetch";
 import { api } from "../lib/api";
@@ -16,19 +16,11 @@ export default function Notifications() {
       <PageTitle>Thông báo</PageTitle>
       {error && <p className="text-accent">{error}</p>}
       {data?.items.length === 0 && <p>Chưa có thông báo.</p>}
-      <ul className="space-y-3">
+      <div className="space-y-2">
         {data?.items.map((n) => (
-          <li key={n.id}>
-            <Link
-              to={n.link ?? "/notifications"}
-              className={`block rounded-2xl border p-4 text-sm ${n.readAt ? "border-brand-200" : "border-brand-500 bg-brand-50"}`}
-            >
-              <p className="font-bold">{n.title}</p>
-              <p>{n.body}</p>
-            </Link>
-          </li>
+          <NotificationItem key={n.id} item={n} />
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

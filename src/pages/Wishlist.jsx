@@ -1,17 +1,19 @@
 import { Link } from "react-router";
 import PageTitle from "../components/PageTitle";
+import Recommendations from "../components/Recommendations";
 import { useFetch } from "../hooks/useFetch";
 import { api } from "../lib/api";
 import { vnd } from "../lib/format";
 import { run } from "../lib/run";
+import { useCounts } from "../stores/counts";
 
 export default function Wishlist() {
-  const { data, error, reload } = useFetch("/wishlist");
+  const version = useCounts((s) => s.version);
+  const { data, error } = useFetch(`/wishlist?v=${version}`);
 
-  async function remove(id) {
-    await run(() => api.delete(`/wishlist/${id}`), "Đã bỏ yêu thích");
-    reload();
-  }
+  // api tự tăng version nên danh sách tự tải lại
+  const remove = (id) =>
+    run(() => api.delete(`/wishlist/${id}`), "Đã bỏ yêu thích");
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -43,6 +45,7 @@ export default function Wishlist() {
           </div>
         ))}
       </div>
+      <Recommendations source="wishlist" title="Có thể bạn thích" />
     </div>
   );
 }

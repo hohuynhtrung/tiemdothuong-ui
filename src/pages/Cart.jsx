@@ -5,9 +5,12 @@ import { useFetch } from "../hooks/useFetch";
 import { api } from "../lib/api";
 import { vnd } from "../lib/format";
 import { run } from "../lib/run";
+import Recommendations from "../components/Recommendations";
+import { useCounts } from "../stores/counts";
 
 export default function Cart() {
-  const { data, error, reload } = useFetch("/cart");
+  const version = useCounts((s) => s.version);
+  const { data, error, reload } = useFetch(`/cart?v=${version}`);
   const [busy, setBusy] = useState(false);
 
   async function change(action, message) {
@@ -108,6 +111,7 @@ export default function Cart() {
           )}
         </div>
       )}
+      <Recommendations source="cart" title="Có thể bạn cần" />
     </div>
   );
 }
