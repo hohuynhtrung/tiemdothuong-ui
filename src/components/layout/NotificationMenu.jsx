@@ -75,7 +75,7 @@ export default function NotificationMenu({ bottom }) {
         aria-expanded={open}
         className={navClass(active, bottom)}
       >
-        <span className="relative">
+        <span className="relative cursor-pointer">
           <BellIcon />
           <Badge count={unread} />
         </span>

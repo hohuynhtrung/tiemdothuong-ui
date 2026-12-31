@@ -69,7 +69,7 @@ export default function Header() {
           <Link to="/" className="mr-auto lg:mr-0">
             <Logo />
           </Link>
-          <div className="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+          <div className="order-last w-full lg:order-0 lg:w-auto lg:flex-1">
             <div className="mx-auto max-w-md">
               <SearchBox />
             </div>

@@ -6,6 +6,7 @@ import LoginModal from "../LoginModal";
 import { useSession } from "../../hooks/useSession";
 import ShopOverlays from "../ShopOverlays";
 import ConfirmModal from "../ConfirmModal";
+import Footer from "./Footer";
 
 export default function Layout() {
   const ready = useSession();
@@ -25,9 +26,7 @@ export default function Layout() {
           loading
         )}
       </main>
-      <footer className="border-t border-brand-100 bg-brand-50 py-8 text-center text-sm text-ink/70">
-        Tiệm đồ thường. Đồ cơ bản, mặc mỗi ngày.
-      </footer>
+      <Footer />
       <ShopOverlays />
       <ChatBot />
       <LoginModal />
