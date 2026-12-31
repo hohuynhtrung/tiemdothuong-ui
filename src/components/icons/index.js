@@ -7,3 +7,4 @@ export { default as HomeIcon } from "./HomeIcon";
 export { default as ShirtIcon } from "./ShirtIcon";
 export { default as CartIcon } from "./CartIcon";
 export { default as BellIcon } from "./BellIcon";
+export { default as ChatIcon } from "./ChatIcon";

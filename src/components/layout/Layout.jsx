@@ -6,6 +6,7 @@ import LoginModal from "../LoginModal";
 import { useSession } from "../../hooks/useSession";
 import ShopOverlays from "../ShopOverlays";
 import ConfirmModal from "../ConfirmModal";
+import ShopChat from "../ShopChat";
 import Footer from "./Footer";
 
 export default function Layout() {
@@ -28,6 +29,7 @@ export default function Layout() {
       </main>
       <Footer />
       <ShopOverlays />
+      <ShopChat />
       <ChatBot />
       <LoginModal />
       <ConfirmModal />
