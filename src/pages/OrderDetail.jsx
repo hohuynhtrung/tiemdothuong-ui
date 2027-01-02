@@ -31,10 +31,20 @@ function Payment({ code, onPaid }) {
         alt="Mã QR chuyển khoản"
         className="mx-auto my-4 w-64"
       />
-      <p className="text-sm">
-        Số tiền <b>{vnd(data.total)}</b>, nội dung{" "}
-        <b className="text-accent">{data.code}</b>
-      </p>
+      <div className="space-y-1 text-sm">
+        <p>
+          Ngân hàng: <b>{data.bank}</b>
+        </p>
+        <p>
+          Số tài khoản: <b>{data.account}</b>
+        </p>
+        <p>
+          Số tiền: <b>{vnd(data.total)}</b>
+        </p>
+        <p>
+          Nội dung: <b className="text-accent">{data.description}</b>
+        </p>
+      </div>
     </section>
   );
 }

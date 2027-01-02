@@ -1,50 +1,16 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import ProductActions from "../components/ProductActions";
+import ProductGallery from "../components/ProductGallery";
+import ReviewBox from "../components/ReviewBox";
 import Reviews from "../components/Reviews";
+import SizeGuide from "../components/SizeGuide";
 import { useFetch } from "../hooks/useFetch";
 
-function Gallery({ images, name }) {
-  const [active, setActive] = useState(0);
-  return (
-    <div>
-      <div className="aspect-4/5 overflow-hidden rounded-3xl bg-brand-50">
-        {images.length ? (
-          <img
-            src={images[active].url}
-            alt={name}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="grid h-full place-items-center p-8 text-center text-xl font-bold text-brand-700">
-            {name}
-          </div>
-        )}
-      </div>
-      {images.length > 1 && (
-        <div className="mt-3 flex gap-3 overflow-x-auto">
-          {images.map((img, i) => (
-            <button
-              key={img.id}
-              aria-label={`Ảnh ${i + 1}`}
-              onClick={() => setActive(i)}
-              className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 ${i === active ? "border-accent" : "border-transparent"}`}
-            >
-              <img
-                src={img.url}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Detail({ slug }) {
-  const { data: product, error } = useFetch(`/products/${slug}`);
+  const { data: product, error, reload } = useFetch(`/products/${slug}`);
+  const [version, setVersion] = useState(0);
+
   if (error) return <p className="py-32 text-center text-accent">{error}</p>;
   if (!product)
     return <p className="py-32 text-center text-brand-700">Đang tải...</p>;
@@ -52,7 +18,7 @@ function Detail({ slug }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="grid gap-8 md:grid-cols-2">
-        <Gallery images={product.images} name={product.name} />
+        <ProductGallery images={product.images} name={product.name} />
         <div>
           <Link
             to={`/products?category=${product.category.slug}`}
@@ -66,6 +32,7 @@ function Detail({ slug }) {
             {product.ratingCount > 0 && ` · ${product.ratingAvg.toFixed(1)}/5`}
           </p>
           <ProductActions product={product} />
+          <SizeGuide />
         </div>
       </div>
 
@@ -88,7 +55,14 @@ function Detail({ slug }) {
         )}
       </section>
 
-      <Reviews slug={slug} />
+      <Reviews key={version} slug={slug} />
+      <ReviewBox
+        slug={slug}
+        onDone={() => {
+          setVersion((v) => v + 1);
+          reload();
+        }}
+      />
     </div>
   );
 }

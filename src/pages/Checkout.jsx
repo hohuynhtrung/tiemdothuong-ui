@@ -40,6 +40,7 @@ export default function Checkout() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(null); // null: đóng, {}: thêm mới
 
   const addressId = picked ?? addresses?.[0]?.id;
   const key = `${shippingMethod}|${coupon}`;
@@ -102,33 +103,45 @@ export default function Checkout() {
           <section className="space-y-3">
             <h2 className="font-bold">Địa chỉ nhận hàng</h2>
             {addresses?.map((a) => (
-              <Choice
-                key={a.id}
-                name="address"
-                checked={a.id === addressId}
-                onChange={() => setPicked(a.id)}
-              >
-                <b>{a.recipient}</b>, {a.phone}
-                <br />
-                {[a.street, a.ward, a.district, a.province]
-                  .filter(Boolean)
-                  .join(", ")}
-              </Choice>
+              <div key={a.id} className="flex items-start gap-3">
+                <div className="flex-1">
+                  <Choice
+                    name="address"
+                    checked={a.id === addressId}
+                    onChange={() => setPicked(a.id)}
+                  >
+                    <b>{a.recipient}</b>, {a.phone}
+                    <br />
+                    {[a.street, a.ward, a.district, a.province]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </Choice>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditing(a)}
+                  className="pt-4 text-sm font-semibold text-brand-700"
+                >
+                  Sửa
+                </button>
+              </div>
             ))}
-            {adding || addresses?.length === 0 ? (
+            {editing || addresses?.length === 0 ? (
               <AddressForm
+                key={editing?.id ?? "new"}
+                address={editing?.id ? editing : undefined}
                 onDone={(a) => {
                   setPicked(a.id);
-                  setAdding(false);
+                  setEditing(null);
                   reload();
                 }}
                 onCancel={
-                  addresses?.length ? () => setAdding(false) : undefined
+                  addresses?.length ? () => setEditing(null) : undefined
                 }
               />
             ) : (
               <button
-                onClick={() => setAdding(true)}
+                onClick={() => setEditing({})}
                 className="text-sm font-semibold text-accent"
               >
                 Thêm địa chỉ mới
@@ -222,6 +235,9 @@ export default function Checkout() {
               </div>
             </dl>
           )}
+          <p className="text-center text-sm italic text-ink/70">
+            Giá bán đã bao gồm thuế VAT
+          </p>
           <Button
             className="w-full cursor-pointer"
             disabled={!addressId || quote?.key !== key}
