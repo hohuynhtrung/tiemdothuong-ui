@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { createSocket } from "../lib/socket";
 import { useAuth } from "../stores/auth";
 import { useLoginModal } from "../stores/loginModal";
+import { useCounts } from "../stores/counts";
 
 function Chat({ userId }) {
   const [open, setOpen] = useState(false);
@@ -31,6 +32,10 @@ function Chat({ userId }) {
         list.some((x) => x.id === m.id) ? list : [...list, m],
       ),
     );
+    socket.on("notification:new", ({ body }) => {
+      toast.success(body, { duration: 6000 });
+      useCounts.getState().bump();
+    });
     socket.connect();
     return close;
   }, [userId]);
